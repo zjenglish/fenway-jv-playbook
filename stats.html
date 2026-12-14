@@ -48,7 +48,11 @@ td:first-child,th:first-child{text-align:left}
 tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
 .scroll{overflow-x:auto}
 #log{font-size:14px;max-height:180px;overflow:auto;margin:0;padding-left:18px}
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tm{border-radius:10px;padding:8px;margin-bottom:8px}
+.tm.us{background:#fff8e0}
+.tm.them{background:#eef0f2}
+.tmh{font-weight:900;letter-spacing:.06em;font-size:13px;margin-bottom:6px}
+.addrow{margin-top:8px}
 .teams button{padding:10px;font-size:15px}
 .teams button.us.on{background:var(--gold)}
 .teams button.them.on{background:#8f959c;color:#fff;border-color:#555}
@@ -82,16 +86,13 @@ table.them th{background:#666}
 </div>
 
 <div class="card" id="pcard">
-  <h2>1. Pick the team, then tap a player</h2>
-  <div class="teams" id="teams"></div>
-  <div class="players" id="players"></div>
-  <div class="row" style="margin-top:10px">
-    <input id="addNum" class="num" inputmode="numeric" placeholder="#" maxlength="2">
-    <input id="addName" placeholder="Name (optional)" maxlength="12" style="width:150px">
-    <button class="small gold" id="add">Add player</button>
-    <button class="small" id="edit">Remove players</button>
-  </div>
-  <p class="hint" id="addHint"></p>
+  <h2>1. Tap a player (either team)</h2>
+  <div class="tm us"><div class="tmh">FENWAY</div><div class="players us" id="players-us"></div>
+    <div class="row addrow"><input id="addNum-us" class="num" inputmode="numeric" placeholder="#" maxlength="2"><input id="addName-us" placeholder="Name (optional)" maxlength="12" style="width:140px"><button class="small gold" data-add="us">Add</button></div></div>
+  <div class="tm them"><div class="tmh" id="themHead">THEM</div><div class="players them" id="players-them"></div>
+    <div class="row addrow"><input id="addNum-them" class="num" inputmode="numeric" placeholder="#" maxlength="2"><input id="addName-them" placeholder="Name (optional)" maxlength="12" style="width:140px"><button class="small" data-add="them" style="background:#8f959c;color:#fff;border-color:#555">Add</button></div></div>
+  <div class="row" style="margin-top:10px"><button class="small" id="edit">Remove players</button></div>
+  <p class="hint">Fenway numbers stay saved on this phone for every game. The other team's numbers are saved with this game. Can't see the number? Tap ?.</p>
 </div>
 
 <div class="card">
@@ -145,7 +146,7 @@ S.games.forEach(g => {
   (g.them || []).forEach(x => g.ev.push({s:"them", n:UNK, a:{1:"fm",2:"2m",3:"3m"}[x.v], q:x.q, t:x.t}));
   g.them = [];
 });
-let side = "us", sel = null, qtr = "Q1";
+let sel = null, qtr = "Q1"; // sel = {s, n}
 const tick = () => (S.seq = (S.seq || 0) + 1);
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function game(){ return S.games.find(g => g.id === S.cur); }
@@ -182,14 +183,12 @@ function render(){
   $("oppLbl").textContent = oppName().toUpperCase();
   $("games").innerHTML = S.games.slice().reverse().map(x => `<option value="${x.id}" ${x.id===g.id?"selected":""}>${esc(x.date)} ${esc(x.opp || "Game")}</option>`).join("");
   $("qtrs").innerHTML = QTRS.map(q => `<button class="small ${q===qtr?"on":""}" data-q="${q}">${q}</button>`).join("");
-  $("teams").innerHTML = ["us","them"].map(s => `<button class="${s} ${s===side?"on":""}" data-side="${s}">${esc(teamName(s).toUpperCase())}</button>`).join("");
-  const ps = roster(side).slice().sort((a,b) => a.n - b.n);
-  $("players").className = "players " + side;
-  $("players").innerHTML = ps.map(p => `<div class="p ${p.n===sel?"on":""}" data-n="${p.n}">${esc(p.n)}<small>${esc(p.name||"")}&nbsp;</small><button class="x" data-del="${p.n}" aria-label="Remove">x</button></div>`).join("")
-    + `<div class="p unk ${sel===UNK?"on":""}" data-n="${UNK}">?<small>No number</small></div>`;
-  $("addHint").textContent = side === "us"
-    ? "Add each Fenway jersey number once. They stay saved on this phone for every game."
-    : `Add ${oppName()}'s jersey numbers for this game. Don't know the number? Tap ?.`;
+  $("themHead").textContent = oppName().toUpperCase();
+  ["us","them"].forEach(s => {
+    const on = n => sel && sel.s === s && sel.n === n ? "on" : "";
+    $("players-" + s).innerHTML = roster(s).slice().sort((a,b) => a.n - b.n).map(p => `<div class="p ${on(p.n)}" data-s="${s}" data-n="${p.n}">${esc(p.n)}<small>${esc(p.name||"")}&nbsp;</small><button class="x" data-del="${p.n}" data-s="${s}" aria-label="Remove">x</button></div>`).join("")
+      + `<div class="p unk ${on(UNK)}" data-s="${s}" data-n="${UNK}">?<small>No number</small></div>`;
+  });
   $("acts").innerHTML = ACTS.map(a => `<button class="${a.c||""}" data-a="${a.k}" ${sel===null?"disabled":""}>${a.t}</button>`).join("");
   $("usPts").textContent = stats(g.ev.filter(e => e.s === "us")).pts;
   $("themPts").textContent = stats(g.ev.filter(e => e.s === "them")).pts;
@@ -199,19 +198,20 @@ function render(){
   $("log").innerHTML = g.ev.slice().sort((a,b) => b.t - a.t).map(e => `<li class="${e.s}">${e.q}: ${esc(teamName(e.s))} ${esc(pname(e.s, e.n))}, ${esc(NAME[e.a])}</li>`).join("");
 }
 
-$("teams").onclick = ev => { const b = ev.target.closest("[data-side]"); if (!b) return; side = b.dataset.side; sel = null; render(); };
-$("players").onclick = ev => {
+$("pcard").onclick = ev => {
   const d = ev.target.closest("[data-del]");
-  if (d) { const n = +d.dataset.del; if (confirm("Remove #" + n + "? Stats already entered stay.")) {
-    if (side === "us") S.players = S.players.filter(p => p.n !== n); else game().oppPlayers = game().oppPlayers.filter(p => p.n !== n);
-    if (sel === n) sel = null; save(); render(); } return; }
+  if (d) { const n = +d.dataset.del, s = d.dataset.s; if (confirm("Remove #" + n + "? Stats already entered stay.")) {
+    if (s === "us") S.players = S.players.filter(p => p.n !== n); else game().oppPlayers = game().oppPlayers.filter(p => p.n !== n);
+    if (sel && sel.s === s && sel.n === n) sel = null; save(); render(); } return; }
+  const a = ev.target.closest("[data-add]"); if (a) { addPlayer(a.dataset.add); return; }
   const p = ev.target.closest("[data-n]"); if (!p) return;
-  const n = +p.dataset.n; sel = sel === n ? null : n; render();
+  const n = +p.dataset.n, s = p.dataset.s;
+  sel = sel && sel.s === s && sel.n === n ? null : {s, n}; render();
 };
 $("acts").onclick = ev => {
   const b = ev.target.closest("[data-a]"); if (!b || sel === null) return;
-  game().ev.push({s: side, n: sel, a: b.dataset.a, q: qtr, t: tick()}); save();
-  $("toast").textContent = teamName(side) + " " + pname(side, sel) + ": " + NAME[b.dataset.a];
+  game().ev.push({s: sel.s, n: sel.n, a: b.dataset.a, q: qtr, t: tick()}); save();
+  $("toast").textContent = teamName(sel.s) + " " + pname(sel.s, sel.n) + ": " + NAME[b.dataset.a];
   sel = null; render();
 };
 $("qtrs").onclick = ev => { const q = ev.target.closest("[data-q]"); if (q) { qtr = q.dataset.q; render(); } };
@@ -222,20 +222,20 @@ $("undo").onclick = () => {
   $("toast").textContent = "Undid " + teamName(e.s) + " " + pname(e.s, e.n) + ": " + NAME[e.a];
   save(); render();
 };
-$("add").onclick = () => {
-  const n = parseInt($("addNum").value, 10);
-  if (isNaN(n) || n < 0 || n > 99) { $("addNum").focus(); return; }
-  const name = $("addName").value.trim(), r = roster(side);
+function addPlayer(s){
+  const N = $("addNum-" + s), M = $("addName-" + s), n = parseInt(N.value, 10);
+  if (isNaN(n) || n < 0 || n > 99) { N.focus(); return; }
+  const name = M.value.trim(), r = roster(s);
   const p = r.find(p => p.n === n); if (p) p.name = name; else r.push({n, name});
-  $("addNum").value = ""; $("addName").value = ""; $("addNum").focus(); save(); render();
-};
-$("addName").onkeydown = $("addNum").onkeydown = e => { if (e.key === "Enter") $("add").click(); };
+  N.value = ""; M.value = ""; N.focus(); save(); render();
+}
+["us","them"].forEach(s => ["addNum-","addName-"].forEach(k => $(k + s).onkeydown = e => { if (e.key === "Enter") addPlayer(s); }));
 $("edit").onclick = () => { const on = $("pcard").classList.toggle("editing"); $("edit").textContent = on ? "Done" : "Remove players"; };
 $("opp").oninput = () => { game().opp = $("opp").value.trim(); save(); $("oppLbl").textContent = oppName().toUpperCase(); };
 $("opp").onchange = render;
 $("gdate").onchange = () => { game().date = $("gdate").value; save(); render(); };
 $("games").onchange = () => { S.cur = +$("games").value; sel = null; save(); render(); };
-$("newGame").onclick = () => { newGame(); sel = null; side = "us"; qtr = "Q1"; render(); $("opp").focus(); };
+$("newGame").onclick = () => { newGame(); sel = null; qtr = "Q1"; render(); $("opp").focus(); };
 
 function rows(s){
   const ev = game().ev.filter(e => e.s === s);
