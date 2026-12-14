@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fenway JV Stat Tracker</title>
+<style>
+:root{--gold:#f2b705;--goldd:#9a7300;--ink:#111;--line:#d9d9d9;--bg:#f6f7f9;--red:#c0392b;--green:#1e7d3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#111;color:#fff;padding:12px 16px;border-bottom:4px solid var(--gold)}
+header h1{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:30px;margin:0;letter-spacing:.02em}
+header h1 span{color:var(--gold)}
+header a{color:var(--gold);font-size:14px}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:#555}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:8px}
+input.num{width:80px}
+button{font-size:15px;font-weight:800;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.gold{background:var(--gold)}
+button.small{font-size:13px;padding:5px 9px}
+.score{display:flex;justify-content:space-around;align-items:flex-start;text-align:center}
+#qtrs{justify-content:center;margin-top:10px}
+input,select{max-width:100%;min-width:0}
+@media (max-width:520px){.acts{grid-template-columns:repeat(3,1fr)}.acts button{font-size:14px}}
+.score .n{font-family:Impact,sans-serif;font-size:48px;line-height:1}
+.score .lbl{font-weight:800;font-size:13px;letter-spacing:.06em}
+.qtr button.on{background:var(--ink);color:#fff}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.p{font-family:Impact,sans-serif;font-size:28px;padding:10px 0;border-radius:12px;border:3px solid var(--ink);background:#fff;text-align:center;cursor:pointer;position:relative}
+.p small{display:block;font-family:-apple-system,Arial,sans-serif;font-size:11px;font-weight:700;color:#555;white-space:nowrap;overflow:hidden}
+.p.on{background:var(--gold)}
+.p .x{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;line-height:20px;border:0;padding:0;display:none}
+.editing .p .x{display:block}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acts button{padding:14px 4px;font-size:15px}
+.acts .make{background:#e8f6ec;border-color:var(--green)}
+.acts .miss{background:#fdeceb;border-color:var(--red)}
+.acts button:disabled{opacity:.35}
+.hint{color:#666;font-size:14px;margin:6px 0 0}
+#toast{min-height:22px;font-weight:700;color:var(--goldd);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 5px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#111;color:#fff;font-size:12px;position:sticky;top:0}
+td:first-child,th:first-child{text-align:left}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+#log{font-size:14px;max-height:180px;overflow:auto;margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0"><h1>JV <span>STAT TRACKER</span></h1><a href="./">Back to the playbook</a></div></header>
+<div class="wrap">
+
+<div class="card">
+  <h2>Game</h2>
+  <div class="row">
+    <input id="opp" placeholder="Opponent" style="flex:1;min-width:140px">
+    <input id="gdate" type="date" style="width:160px">
+    <select id="games" title="Saved games"></select>
+    <button class="small" id="newGame">New game</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="score">
+    <div><div class="lbl">FENWAY</div><div class="n" id="usPts">0</div></div>
+    <div><div class="lbl" id="oppLbl">THEM</div><div class="n" id="themPts">0</div>
+      <div class="row" style="justify-content:center;margin-top:4px"><button class="small" data-them="1">+1</button><button class="small" data-them="2">+2</button><button class="small" data-them="3">+3</button></div></div>
+  </div>
+  <div class="qtr row" id="qtrs"></div>
+</div>
+
+<div class="card" id="pcard">
+  <h2>1. Tap a player</h2>
+  <div class="players" id="players"></div>
+  <div class="row" style="margin-top:10px">
+    <input id="addNum" class="num" inputmode="numeric" placeholder="#" maxlength="2">
+    <input id="addName" placeholder="Name (optional)" maxlength="12" style="width:150px">
+    <button class="small gold" id="add">Add player</button>
+    <button class="small" id="edit">Remove players</button>
+  </div>
+  <p class="hint">Add each player's jersey number once. They stay saved on this phone for every game.</p>
+</div>
+
+<div class="card">
+  <h2>2. Tap what he did</h2>
+  <div class="acts" id="acts"></div>
+  <div class="row" style="margin-top:10px"><button class="small" id="undo">Undo last</button></div>
+  <div id="toast"></div>
+</div>
+
+<div class="card">
+  <h2>Box score</h2>
+  <div class="scroll"><table id="box"></table></div>
+  <div class="row" style="margin-top:10px">
+    <button class="small" id="copy">Copy for a text</button>
+    <button class="small" id="csv">Download spreadsheet</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Play by play</h2>
+  <ol id="log" reversed></ol>
+</div>
+
+</div>
+<script>
+const ACTS = [
+  {k:"2m", t:"2 PT made", c:"make"}, {k:"2x", t:"2 PT miss", c:"miss"},
+  {k:"3m", t:"3 PT made", c:"make"}, {k:"3x", t:"3 PT miss", c:"miss"},
+  {k:"fm", t:"Free throw made", c:"make"}, {k:"fx", t:"Free throw miss", c:"miss"},
+  {k:"or", t:"Off. rebound"}, {k:"dr", t:"Def. rebound"},
+  {k:"as", t:"Assist"}, {k:"st", t:"Steal"}, {k:"bl", t:"Block"}, {k:"to", t:"Turnover"},
+  {k:"pf", t:"Foul"}
+];
+const NAME = Object.fromEntries(ACTS.map(a => [a.k, a.t]));
+const QTRS = ["Q1","Q2","Q3","Q4","OT"];
+const KEY = "fenway-jv-stats-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !S.games) S = { players: [], games: [], cur: null };
+let sel = null, qtr = "Q1";
+const tick = () => (S.seq = (S.seq || 0) + 1);
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function game(){ return S.games.find(g => g.id === S.cur); }
+function newGame(){ const g = {id: Date.now(), opp: "", date: today(), ev: [], them: []}; S.games.push(g); S.cur = g.id; save(); }
+if (!game()) newGame();
+
+function stats(evs){
+  const o = {pts:0,fgm:0,fga:0,tpm:0,tpa:0,ftm:0,fta:0,or:0,dr:0,reb:0,as:0,st:0,bl:0,to:0,pf:0};
+  evs.forEach(e => { switch(e.a){
+    case "2m": o.pts+=2; o.fgm++; o.fga++; break; case "2x": o.fga++; break;
+    case "3m": o.pts+=3; o.fgm++; o.fga++; o.tpm++; o.tpa++; break; case "3x": o.fga++; o.tpa++; break;
+    case "fm": o.pts+=1; o.ftm++; o.fta++; break; case "fx": o.fta++; break;
+    case "or": o.or++; o.reb++; break; case "dr": o.dr++; o.reb++; break;
+    default: o[e.a]++; } });
+  return o;
+}
+const pname = n => { const p = S.players.find(p => p.n === n); return "#" + n + (p && p.name ? " " + p.name : ""); };
+
+function render(){
+  const g = game();
+  $("opp").value = g.opp; $("gdate").value = g.date;
+  $("oppLbl").textContent = (g.opp || "Them").toUpperCase();
+  $("games").innerHTML = S.games.slice().reverse().map(x => `<option value="${x.id}" ${x.id===g.id?"selected":""}>${esc(x.date)} ${esc(x.opp || "Game")}</option>`).join("");
+  $("qtrs").innerHTML = QTRS.map(q => `<button class="small ${q===qtr?"on":""}" data-q="${q}">${q}</button>`).join("");
+  const ps = S.players.slice().sort((a,b) => a.n - b.n);
+  $("players").innerHTML = ps.length ? ps.map(p => `<div class="p ${p.n===sel?"on":""}" data-n="${p.n}">${esc(p.n)}<small>${esc(p.name||"")}&nbsp;</small><button class="x" data-del="${p.n}" aria-label="Remove">x</button></div>`).join("")
+    : `<p class="hint" style="grid-column:1/-1">No players yet. Add jersey numbers below.</p>`;
+  $("acts").innerHTML = ACTS.map(a => `<button class="${a.c||""}" data-a="${a.k}" ${sel===null?"disabled":""}>${a.t}</button>`).join("");
+  const us = stats(g.ev).pts, them = g.them.reduce((s,x) => s + x.v, 0);
+  $("usPts").textContent = us; $("themPts").textContent = them;
+  const nums = [...new Set([...ps.map(p => p.n), ...g.ev.map(e => e.n)])].sort((a,b) => a-b);
+  const H = ["Player","PTS","FG","3PT","FT","REB","OR","AST","STL","BLK","TO","PF"];
+  const line = (label, o, cls) => `<tr class="${cls||""}"><td>${label}</td><td><b>${o.pts}</b></td><td>${o.fgm}-${o.fga}</td><td>${o.tpm}-${o.tpa}</td><td>${o.ftm}-${o.fta}</td><td>${o.reb}</td><td>${o.or}</td><td>${o.as}</td><td>${o.st}</td><td>${o.bl}</td><td>${o.to}</td><td>${o.pf}</td></tr>`;
+  $("box").innerHTML = "<tr>" + H.map(h => `<th>${h}</th>`).join("") + "</tr>" +
+    nums.map(n => line(esc(pname(n)), stats(g.ev.filter(e => e.n === n)))).join("") + line("TEAM", stats(g.ev), "tot");
+  const all = [...g.ev.map(e => ({...e, who: pname(e.n), what: NAME[e.a]})), ...g.them.map(e => ({...e, who: g.opp || "Them", what: "+" + e.v}))].sort((a,b) => a.t - b.t);
+  $("log").innerHTML = all.slice().reverse().map(e => `<li>${e.q}: ${esc(e.who)}, ${esc(e.what)}</li>`).join("");
+}
+
+$("players").onclick = ev => {
+  const d = ev.target.closest("[data-del]");
+  if (d) { const n = +d.dataset.del; if (confirm("Remove #" + n + "? His stats in old games stay.")) { S.players = S.players.filter(p => p.n !== n); if (sel === n) sel = null; save(); render(); } return; }
+  const p = ev.target.closest("[data-n]"); if (!p) return;
+  const n = +p.dataset.n; sel = sel === n ? null : n; render();
+};
+$("acts").onclick = ev => {
+  const b = ev.target.closest("[data-a]"); if (!b || sel === null) return;
+  game().ev.push({n: sel, a: b.dataset.a, q: qtr, t: tick()}); save();
+  $("toast").textContent = pname(sel) + ": " + NAME[b.dataset.a];
+  sel = null; render();
+};
+document.querySelector(".score").parentNode.onclick = ev => {
+  const q = ev.target.closest("[data-q]"); if (q) { qtr = q.dataset.q; render(); return; }
+  const t = ev.target.closest("[data-them]"); if (t) { game().them.push({v: +t.dataset.them, q: qtr, t: tick()}); save(); render(); }
+};
+$("undo").onclick = () => {
+  const g = game(); const a = g.ev[g.ev.length-1], b = g.them[g.them.length-1];
+  if (!a && !b) return;
+  if (!b || (a && a.t > b.t)) { g.ev.pop(); $("toast").textContent = "Undid " + pname(a.n) + ": " + NAME[a.a]; }
+  else { g.them.pop(); $("toast").textContent = "Undid their +" + b.v; }
+  save(); render();
+};
+$("add").onclick = () => {
+  const n = parseInt($("addNum").value, 10);
+  if (isNaN(n) || n < 0 || n > 99) { $("addNum").focus(); return; }
+  const name = $("addName").value.trim();
+  const p = S.players.find(p => p.n === n); if (p) p.name = name; else S.players.push({n, name});
+  $("addNum").value = ""; $("addName").value = ""; $("addNum").focus(); save(); render();
+};
+$("addName").onkeydown = $("addNum").onkeydown = e => { if (e.key === "Enter") $("add").click(); };
+$("edit").onclick = () => { const on = $("pcard").classList.toggle("editing"); $("edit").textContent = on ? "Done" : "Remove players"; };
+$("opp").oninput = () => { game().opp = $("opp").value.trim(); save(); $("oppLbl").textContent = (game().opp || "Them").toUpperCase(); };
+$("opp").onchange = render;
+$("gdate").onchange = () => { game().date = $("gdate").value; save(); render(); };
+$("games").onchange = () => { S.cur = +$("games").value; sel = null; save(); render(); };
+$("newGame").onclick = () => { newGame(); sel = null; qtr = "Q1"; render(); $("opp").focus(); };
+
+function rows(){
+  const g = game();
+  const nums = [...new Set(g.ev.map(e => e.n))].sort((a,b) => a-b);
+  return nums.map(n => [pname(n), stats(g.ev.filter(e => e.n === n))]).concat([["TEAM", stats(g.ev)]]);
+}
+$("copy").onclick = async () => {
+  const g = game(), us = stats(g.ev).pts, them = g.them.reduce((s,x) => s + x.v, 0);
+  const txt = `Fenway JV ${us}, ${g.opp || "Them"} ${them} (${g.date})\n` + rows().map(([w,o]) => `${w}: ${o.pts} pts, ${o.reb} reb, ${o.as} ast, ${o.st} stl, ${o.bl} blk, ${o.to} to, FG ${o.fgm}-${o.fga}, 3PT ${o.tpm}-${o.tpa}, FT ${o.ftm}-${o.fta}`).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("toast").textContent = "Copied. Paste it in a text to Coach."; }
+  catch (e) { prompt("Copy this:", txt); }
+};
+$("csv").onclick = () => {
+  const g = game();
+  const head = "Player,PTS,FGM,FGA,3PM,3PA,FTM,FTA,REB,OREB,DREB,AST,STL,BLK,TO,PF";
+  const body = rows().map(([w,o]) => ['"' + w + '"', o.pts,o.fgm,o.fga,o.tpm,o.tpa,o.ftm,o.fta,o.reb,o.or,o.dr,o.as,o.st,o.bl,o.to,o.pf].join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([[head, ...body].join("\n")], {type: "text/csv"}));
+  a.download = `Fenway JV vs ${(g.opp || "Game").replace(/[\\/:*?"<>|]/g, "")} ${g.date}.csv`; a.click();
+};
+render();
+</script>
+</body>
+</html>
