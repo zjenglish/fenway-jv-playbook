@@ -86,7 +86,7 @@ footer{color:#5b6475;font-size:13px;padding:24px 0 40px}
         <span><i></i><b id="legO">Our team</b></span>
         <span><i></i><b id="legD">Defense</b></span>
         <span>── run</span><span>- - pass</span><span>··· option</span><span>──┤ screen</span>
-        <span id="legL"><b style="color:#d62828">red line</b> pass blocked by a hand · <b>dotted</b> what a helper watches · tap an X on the right to follow just him</span>
+        <span id="legL">tap an X on the right to follow just him</span>
       </div>
       <div class="looks" id="looks"></div>
     </div>
@@ -109,7 +109,7 @@ footer{color:#5b6475;font-size:13px;padding:24px 0 40px}
       <div class="toggles">
         <label><input type="checkbox" id="slow"> Slow motion</label>
         <label id="defWrap"><input type="checkbox" id="def" checked> Show defense</label>
-        <label id="lanesWrap"><input type="checkbox" id="lanes" checked> Lanes and sight lines</label>
+        <label id="lanesWrap"><input type="checkbox" id="lanes"> Show passing lanes</label>
         <label><input type="checkbox" id="d3"> 3D view</label>
       </div>
     </div>
@@ -319,14 +319,14 @@ const PLAYS = [
   ]},
 
 { id:"mand", side:"defense", looks:[["stance_ball","On the ball","Low, wide feet, one hand on the ball side, one up."],["stance_deny","Deny","Arm in the lane, chest to your man, see the ball."],["stance_help","Help","In the paint, point at the ball and your man."],["stance_box","Box out","Back into him, butt down, arms wide."]], name:"MAN D", tab:"where to stand", when:"Our defense: everyone moves every time the ball moves", cues:["Ball!","Deny!","Help!"], defense:"keys", top:"THEIR BASKET · WE ARE THE X's",
-  notes:[["Your job",["On the ball: yell \"Ball!\"", "One pass away: deny.", "Two passes away: in the paint, yell \"Help!\"", "Red line = pass blocked. Gray dashed = pass open."]]],
+  notes:[["Your job",["On the ball: yell \"Ball!\"", "One pass away: deny.", "Two passes away: in the paint, yell \"Help!\""]]],
   start:{o1:[170,285],o2:[330,285],o3:[62,180],o4:[438,180]}, ball:"o4",
   dstart:{d4:[400,150],d2:[358,245],d1:[235,175],d3:[180,120]},
   frames:[
-   {tag:{d4:"Ball!",d2:"Deny",d1:"Help!",d3:"Help!"}, cap:"Ball on the right wing. X4 is on the ball. X2 is one pass away, so his hand is in the lane: red line, pass blocked. X1 and X3 are two passes away, so they sink into the paint to help.", cue:0},
+   {tag:{d4:"Ball!",d2:"Deny",d1:"Help!",d3:"Help!"}, cap:"Ball on the right wing. X4 is on the ball. X2 is one pass away, so his hand is in the lane. X1 and X3 are two passes away, so they sink into the paint to help.", cue:0},
    {pass:["o4","o2"], d:{d2:[314,242],d4:[400,205],d1:[210,270],d3:[195,165]}, tag:{d2:"Ball!",d4:"Deny",d1:"Deny",d3:"Help!"}, cap:"Pass to the top. Everyone moves while the ball is in the air. X2 is on the ball now. X4 and X1 are one pass away: both deny.", cue:1},
    {pass:["o2","o1"], d:{d1:[186,242],d2:[290,270],d3:[100,205],d4:[305,165]}, tag:{d1:"Ball!",d2:"Deny",d3:"Deny",d4:"Help!"}, cap:"Pass to the other side. The help side flips, so X4 runs into the paint.", cue:1},
-   {pass:["o1","o3"], d:{d3:[100,150],d1:[142,245],d2:[265,175],d4:[320,120]}, tag:{d3:"Ball!",d1:"Deny",d2:"Help!",d4:"Help!"}, cap:"Ball to the left wing. Same picture as the start, flipped. Count the red lines: every short pass is blocked.", cue:2},
+   {pass:["o1","o3"], d:{d3:[100,150],d1:[142,245],d2:[265,175],d4:[320,120]}, tag:{d3:"Ball!",d1:"Deny",d2:"Help!",d4:"Help!"}, cap:"Ball to the left wing. Same picture as the start, flipped. Every short pass is blocked.", cue:2},
    {pass:["o3","o4"], d:{d4:[400,150],d3:[100,205],d1:[235,175],d2:[358,245]}, tag:{d4:"Close out!"}, cap:"A long skip pass beats any defense. X4 was helping in the paint, so he sprints out: fast at first, short choppy steps at the end, one hand high.", cue:0}
   ]},
 
@@ -335,7 +335,7 @@ const PLAYS = [
   start:{o1:[170,285],o2:[330,285],o3:[62,180],o4:[438,180]}, ball:"o2",
   dstart:{d2:[314,242],d4:[400,205],d1:[210,270],d3:[195,165]},
   frames:[
-   {tag:{d4:"Deny"}, cap:"Ball at the top. X4 is one pass away, so he denies: hand and foot in the lane, chest to his man, head turned to see the ball. The red line means that pass is blocked.", cue:0},
+   {tag:{d4:"Deny"}, cap:"Ball at the top. X4 is one pass away, so he denies: hand and foot in the lane, chest to his man, head turned to see the ball.", cue:0},
    {moves:{o4:[[420,250],[452,165]]}, d:{d4:[415,201]}, tag:{d4:"Deny"}, cap:"4 fakes down and pops back out to get open. X4 slides with him and keeps his hand in the lane. Still no pass.", cue:0},
    {moves:{o4:[[340,95]]}, d:{d4:[342,140],d3:[215,125]}, tag:{d4:"See both!",d3:"Help!"}, cap:"4 goes backdoor. X4 snaps his head, turns with him and runs on the inside line, still between ball and man. X3 slides into help behind him.", cue:1},
    {tryPass:["o2","o4","d4"], label:"DEFLECTED!", cap:"2 tries the pass anyway. X4's hand is in the lane. Deflection! Our ball: outlet and RUN.", cue:2}
@@ -410,7 +410,7 @@ function drawCourt(play){
 
 /* ---------- state ---------- */
 let P, states, idx=0, playing=false, anim=null, SPOT=null;
-const ROLE_TXT={BALL:"On the ball. Arm's length, between his man and the basket. Yells \"Ball!\"",DENY:"One pass away. Hand in the passing lane: the red line is blocked.",HELP:"Two passes away. In the paint, sees his man and the ball (dotted lines). Yells \"Help!\""};
+const ROLE_TXT={BALL:"On the ball. Arm's length, between his man and the basket. Yells \"Ball!\"",DENY:"One pass away. Hand in the passing lane.",HELP:"Two passes away. In the paint, sees his man and the ball. Yells \"Help!\""};
 const $=id=>document.getElementById(id);
 const copy=o=>JSON.parse(JSON.stringify(o));
 const last=p=>p[p.length-1];
