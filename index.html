@@ -85,7 +85,7 @@ footer{color:#5b6475;font-size:13px;padding:24px 0 40px}
       <div class="legend">
         <span><i></i><b id="legO">Our team</b></span>
         <span><i></i><b id="legD">Defense</b></span>
-        <span>── run</span><span>- - pass</span><span>··· option</span>
+        <span>── run</span><span>- - pass</span><span>··· option</span><span>──┤ screen</span>
         <span id="legL"><b style="color:#d62828">red line</b> pass blocked by a hand · <b>dotted</b> what a helper watches · tap an X on the right to follow just him</span>
       </div>
       <div class="looks" id="looks"></div>
@@ -241,6 +241,27 @@ const PLAYS = [
      {if:"nobody helps", then:"finish at the rim", frames:[
        {moves:{o2:[[315,150]]}, dribble:["o2"], d:{d2:[348,176]}, cap:"Everyone stays home with their own man. Nobody steps in.", cue:0},
        {moves:{o2:[[268,92]]}, dribble:["o2"], shot:"LAYUP!", d:{d2:[312,142]}, cap:"The lane is open, so 2 keeps going. Layup.", cue:2}]}]}
+  ]},
+
+{ id:"fup", name:"F UP", tab:"down or up screen", when:"A set out of 5 OUT: we screen for a teammate. Call DOWN or UP.", cues:["Call it.","Screen.","Score."], defense:"auto", top:"OUR BASKET",
+  notes:[["Two calls",["DOWN: the screener runs toward the baseline and screens for a teammate in the corner. That teammate comes UP and out to catch and shoot.","UP: the screener runs up from the corner and screens the wing's defender from behind. The wing cuts to the basket for a layup.","1 calls it from the top. Same spots, two different screens."]],
+         ["How to set a screen",["Run to the spot, then STOP. Feet wide, arms in, chest still.","Screen the defender, not the air: get right next to him.","No moving once you are set, or it is a foul.","Right after the screen, the screener gets open too: roll to the rim or pop out."]],
+         ["How to use a screen",["Wait for the screen. Do not leave early.","Go shoulder to shoulder with the screener so your defender cannot squeeze through.","Hands ready, catch with two feet down."]],
+         ["Coach says",["\"DOWN!\" or \"UP!\"","\"Wait for it!\"","\"Shoulder to shoulder!\"","\"Set it and hold it!\""]]],
+  reads:[
+   {q:"1 has it at the top. What does he call?", start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
+    stem:[{cap:"F UP. We start in our 5 OUT spots. 1 has the ball at the top and calls DOWN or UP. Pick one below.", cue:0}],
+    opts:[
+     {if:"1 calls DOWN", then:"2 screens down, 4 comes up", frames:[
+       {moves:{o2:[[432,102]]}, screen:["o2"], d:{d2:[410,130],d4:[446,72]}, tag:{o2:"Screen"}, cap:"DOWN. 2 runs down toward the baseline and stops right next to X4. Feet wide, arms in, hold it.", cue:1},
+       {moves:{o4:[[470,120],[430,215]]}, d:{d4:[452,92],d2:[410,135]}, tag:{d4:"Stuck!"}, cap:"4 waits for the screen, then comes up and out, shoulder to shoulder past 2. X4 runs into 2 and gets stuck.", cue:1},
+       {pass:["o1","o4"], shot:"OPEN SHOT!", cap:"1 hits 4 on the wing. Catch with two feet down and shoot before X4 gets there.", cue:2},
+       {moves:{o2:[[300,100]]}, opts:[["o4",[320,120],"Drive"],["o4","o2","Hit 2"]], d:{d2:[395,155]}, cap:"Option 2: if they switch and X2 jumps out on 4, then 2 has a little guy on him. 2 rolls to the rim. Hit him.", cue:2}]},
+     {if:"1 calls UP", then:"4 screens up, 2 cuts to the rim", frames:[
+       {moves:{o4:[[398,158]]}, screen:["o4"], d:{d4:[420,128],d2:[410,188]}, tag:{o4:"Screen"}, cap:"UP. 4 runs up from the corner and stops right behind X2, on the basket side. X2 cannot see him.", cue:1},
+       {moves:{o2:[[440,215],[350,150],[272,102]]}, d:{d2:[408,182]}, tag:{d2:"Stuck!"}, cap:"2 steps out to set his man up, then cuts hard to the rim, shoulder to shoulder past 4. X2 runs into the screen.", cue:1},
+       {pass:["o1","o2",0.2], shot:"LAYUP!", cap:"1 throws it over the top to 2 at the rim. Layup.", cue:2},
+       {moves:{o4:[[440,215]]}, opts:[["o1","o4","Hit 4"]], d:{d4:[350,135]}, cap:"Option 2: if X4 drops down to stop 2, then 4 pops back out to the wing. Hit him for the shot.", cue:2}]}]}
   ]},
 
 { id:"panthers", name:"PANTHERS", tab:"vs 2-3 zone", when:"Our offense against a zone", cues:["Swing.","Flash.","Attack."], defense:"keys", top:"OUR BASKET",
@@ -474,8 +495,8 @@ function unit(a,b){ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; re
 let layer;
 function line(a,b,attrs){ const p=pr(a), q=pr(b); el("line",Object.assign({x1:f1(p[0]),y1:f1(p[1]),x2:f1(q[0]),y2:f1(q[1])},attrs),layer); }
 function arrow(from,pts,kind){
-  const st={run:{c:"#111111",d:"",m:"ar",w:3,o:.6},pass:{c:"#111111",d:"9 7",m:"ar",w:3,o:.6},dribble:{c:"#111111",d:"3 5",m:"ar",w:3,o:.6},opt:{c:"#a67c00",d:"2 6",m:"arO",w:3.5,o:1}}[kind];
-  poly([from].concat(pts),{fill:"none",stroke:st.c,"stroke-width":st.w,"stroke-dasharray":st.d,"stroke-linecap":"round","marker-end":"url(#"+st.m+")",opacity:st.o},false,layer);
+  const st={screen:{c:"#111111",d:"",m:null,w:3,o:.6},run:{c:"#111111",d:"",m:"ar",w:3,o:.6},pass:{c:"#111111",d:"9 7",m:"ar",w:3,o:.6},dribble:{c:"#111111",d:"3 5",m:"ar",w:3,o:.6},opt:{c:"#a67c00",d:"2 6",m:"arO",w:3.5,o:1}}[kind];
+  poly([from].concat(pts),{fill:"none",stroke:st.c,"stroke-width":st.w,"stroke-dasharray":st.d,"stroke-linecap":"round","marker-end":st.m?"url(#"+st.m+")":"none",opacity:st.o},false,layer);
 }
 function shorten(a,b,r){ const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1; return [b[0]-(b[0]-a[0])*r/d,b[1]-(b[1]-a[1])*r/d]; }
 const isDef=P_=>P_&&P_.side==="defense";
@@ -491,7 +512,8 @@ function render(fi,t){
   const tags=[];
 
   // arrows
-  for(const k in (f.moves||{})){ const pts=f.moves[k]; const endp=shorten(pts.length>1?pts[pts.length-2]:st.pos[k],last(pts),18); arrow(st.pos[k],pts.slice(0,-1).concat([endp]),(f.dribble||[]).includes(k)?"dribble":"run"); }
+  for(const k in (f.moves||{})){ const pts=f.moves[k]; const endp=shorten(pts.length>1?pts[pts.length-2]:st.pos[k],last(pts),18); const scr=(f.screen||[]).includes(k); arrow(st.pos[k],pts.slice(0,-1).concat([scr?last(pts):endp]),(f.dribble||[]).includes(k)?"dribble":(scr?"screen":"run"));
+    if(scr){ const e=last(pts), u=unit(pts.length>1?pts[pts.length-2]:st.pos[k],e), c=[e[0]+u[0]*19,e[1]+u[1]*19]; line([c[0]-u[1]*15,c[1]+u[0]*15],[c[0]+u[1]*15,c[1]-u[0]*15],{stroke:"#111111","stroke-width":5,"stroke-linecap":"round"}); } }
   if(f.pass){ const a=st.pos[f.pass[0]], b=st.endPos[f.pass[1]]; arrow(shorten(b,a,20),[shorten(a,b,20)],"pass"); }
   (f.look||[]).forEach(([k,p])=>arrow(shorten(p,st.pos[k],20),[p],"opt"));
   (f.opts||[]).forEach(([k,tg,lab])=>{
