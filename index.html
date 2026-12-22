@@ -243,25 +243,34 @@ const PLAYS = [
        {moves:{o2:[[268,92]]}, dribble:["o2"], shot:"LAYUP!", d:{d2:[312,142]}, cap:"The lane is open, so 2 keeps going. Layup.", cue:2}]}]}
   ]},
 
-{ id:"fup", name:"F UP", tab:"down or up screen", when:"A set out of 5 OUT: we screen for a teammate. Call DOWN or UP.", cues:["Call it.","Screen.","Score."], defense:"auto", top:"OUR BASKET",
-  notes:[["Two calls",["DOWN: the screener runs toward the baseline and screens for a teammate in the corner. That teammate comes UP and out to catch and shoot.","UP: the screener runs up from the corner and screens the wing's defender from behind. The wing cuts to the basket for a layup.","1 calls it from the top. Same spots, two different screens."]],
-         ["How to set a screen",["Run to the spot, then STOP. Feet wide, arms in, chest still.","Screen the defender, not the air: get right next to him.","No moving once you are set, or it is a foul.","Right after the screen, the screener gets open too: roll to the rim or pop out."]],
-         ["How to use a screen",["Wait for the screen. Do not leave early.","Go shoulder to shoulder with the screener so your defender cannot squeeze through.","Hands ready, catch with two feet down."]],
-         ["Coach says",["\"DOWN!\" or \"UP!\"","\"Wait for it!\"","\"Shoulder to shoulder!\"","\"Set it and hold it!\""]]],
-  reads:[
-   {q:"1 has it at the top. What does he call?", start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
-    stem:[{cap:"F UP. We start in our 5 OUT spots. 1 has the ball at the top and calls DOWN or UP. Pick one below.", cue:0}],
-    opts:[
-     {if:"1 calls DOWN", then:"2 screens down, 4 comes up", frames:[
-       {moves:{o2:[[432,102]]}, screen:["o2"], d:{d2:[410,130],d4:[446,72]}, tag:{o2:"Screen"}, cap:"DOWN. 2 runs down toward the baseline and stops right next to X4. Feet wide, arms in, hold it.", cue:1},
-       {moves:{o4:[[470,120],[430,215]]}, d:{d4:[452,92],d2:[410,135]}, tag:{d4:"Stuck!"}, cap:"4 waits for the screen, then comes up and out, shoulder to shoulder past 2. X4 runs into 2 and gets stuck.", cue:1},
-       {pass:["o1","o4"], shot:"OPEN SHOT!", cap:"1 hits 4 on the wing. Catch with two feet down and shoot before X4 gets there.", cue:2},
-       {moves:{o2:[[300,100]]}, opts:[["o4",[320,120],"Drive"],["o4","o2","Hit 2"]], d:{d2:[395,155]}, cap:"Option 2: if they switch and X2 jumps out on 4, then 2 has a little guy on him. 2 rolls to the rim. Hit him.", cue:2}]},
-     {if:"1 calls UP", then:"4 screens up, 2 cuts to the rim", frames:[
-       {moves:{o4:[[398,158]]}, screen:["o4"], d:{d4:[420,128],d2:[410,188]}, tag:{o4:"Screen"}, cap:"UP. 4 runs up from the corner and stops right behind X2, on the basket side. X2 cannot see him.", cue:1},
-       {moves:{o2:[[440,215],[350,150],[272,102]]}, d:{d2:[408,182]}, tag:{d2:"Stuck!"}, cap:"2 steps out to set his man up, then cuts hard to the rim, shoulder to shoulder past 4. X2 runs into the screen.", cue:1},
-       {pass:["o1","o2",0.2], shot:"LAYUP!", cap:"1 throws it over the top to 2 at the rim. Layup.", cue:2},
-       {moves:{o4:[[440,215]]}, opts:[["o1","o4","Hit 4"]], d:{d4:[350,135]}, cap:"Option 2: if X4 drops down to stop 2, then 4 pops back out to the wing. Hit him for the shot.", cue:2}]}]}
+{ id:"up5", name:"5 UP", tab:"corners screen up", when:"Out of 5 OUT: both corner guys screen up for the wings at the same time", cues:["5 UP!","Screen.","Cut."], defense:"auto", top:"OUR BASKET",
+  notes:[["Who does what",["1 calls \"5 UP!\" from the top.","4 and 5 (the corners) run up and screen behind the wings' defenders.","2 cuts to the rim first.","3 waits a beat and cuts to the free-throw line, so the two cutters never crash.","4 and 5 pop back out to the wings for a shot."]],
+         ["1's three looks",["2 at the rim.","3 in the middle.","A screener popping out."]],
+         ["How to set a screen",["Run to the spot, then STOP. Feet wide, arms in.","Get right next to the defender, behind him.","No moving once you are set, or it is a foul."]],
+         ["Coach says",["\"5 UP!\"","\"Wait for it!\"","\"Shoulder to shoulder!\"","\"Pop!\""]]],
+  start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
+  frames:[
+   {cap:"5 UP. We start in our 5 OUT spots. 1 has the ball at the top and yells \"5 UP!\"", cue:0},
+   {moves:{o4:[[398,160]], o5:[[102,160]]}, screen:["o4","o5"], d:{d4:[420,128],d5:[80,128],d2:[410,188],d3:[90,188]}, tag:{o4:"Screen",o5:"Screen"}, cap:"4 and 5 run up from the corners at the same time and stop right behind X2 and X3. The wings' defenders cannot see them.", cue:1},
+   {moves:{o2:[[440,215],[350,150],[272,102]]}, d:{d2:[408,182]}, tag:{d2:"Stuck!"}, cap:"2 goes first: one step out to set his man up, then a hard cut to the rim, shoulder to shoulder past 4. X2 runs into the screen.", cue:2},
+   {moves:{o3:[[60,215],[150,175],[228,182]]}, d:{d3:[92,182]}, tag:{d3:"Stuck!"}, cap:"3 waits a beat, then cuts off 5 to the free-throw line, not the rim. That keeps him out of 2's way.", cue:2},
+   {moves:{o4:[[440,215]], o5:[[60,215]]}, opts:[["o1","o2","Rim"],["o1","o3","Middle"],["o1","o4","Pop"]], d:{d4:[350,140],d5:[150,140]}, cap:"4 and 5 pop back out to the wings. 1 has three looks: 2 at the rim, 3 in the middle, or a screener popping out if his man helped.", cue:2},
+   {pass:["o1","o2",0.2], shot:"LAYUP!", cap:"2 is open at the rim. 1 throws it over the top. Layup.", cue:2}
+  ]},
+
+{ id:"d5", name:"5 D", tab:"wings screen down", when:"Out of 5 OUT: both wings screen down for the corner guys at the same time", cues:["5 D!","Screen.","Come up."], defense:"auto", top:"OUR BASKET",
+  notes:[["Who does what",["1 calls \"5 D!\" from the top.","2 and 3 (the wings) run down and screen the corner guys' defenders.","4 and 5 come up to the wings to catch and shoot.","2 and 3 turn and seal their men for an inside pass.","Nothing open? 2 and 3 go to the corners and we are back in 5 OUT."]],
+         ["1's looks",["The open wing (4 or 5) for the shot.","A screener sealing inside if they switch."]],
+         ["How to use a screen",["Wait for it. Do not leave early.","Go shoulder to shoulder with the screener.","Hands ready, catch with two feet down."]],
+         ["Coach says",["\"5 D!\"","\"Wait for it!\"","\"Come up!\"","\"Seal!\""]]],
+  start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
+  frames:[
+   {cap:"5 D. We start in our 5 OUT spots. 1 has the ball at the top and yells \"5 D!\"", cue:0},
+   {moves:{o2:[[432,102]], o3:[[68,102]]}, screen:["o2","o3"], d:{d2:[410,135],d3:[90,135],d4:[446,72],d5:[54,72]}, tag:{o2:"Screen",o3:"Screen"}, cap:"2 and 3 run down toward the baseline at the same time and stop right next to X4 and X5. Feet wide, arms in, hold it.", cue:1},
+   {moves:{o4:[[470,120],[430,215]], o5:[[30,120],[70,215]]}, d:{d4:[452,92],d5:[48,92]}, tag:{d4:"Stuck!",d5:"Stuck!"}, cap:"4 and 5 wait for the screen, then come up to the wings, shoulder to shoulder past the screener. Their defenders get stuck.", cue:2},
+   {moves:{o2:[[335,108]], o3:[[165,108]]}, opts:[["o1","o4","Right"],["o1","o5","Left"],["o1","o2","Seal"]], d:{d2:[360,120],d3:[140,120]}, cap:"2 and 3 turn and seal their men, stepping toward the basket. 1 hits whichever wing is open. If the defense switched, a screener has a smaller guy on him: pass it inside.", cue:2},
+   {pass:["o1","o4"], shot:"OPEN SHOT!", cap:"4 is open on the wing. Catch with two feet down and shoot before X4 gets there.", cue:2},
+   {moves:{o2:[RC], o3:[LC]}, cap:"No shot? 2 and 3 go out to the corners. Everyone is back in five spots, and we keep running 5 OUT.", cue:2}
   ]},
 
 { id:"panthers", name:"PANTHERS", tab:"vs 2-3 zone", when:"Our offense against a zone", cues:["Swing.","Flash.","Attack."], defense:"keys", top:"OUR BASKET",
