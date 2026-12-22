@@ -120,42 +120,25 @@ footer{color:#5b6475;font-size:13px;padding:24px 0 40px}
   <h3>Which offense do we call?</h3>
   <div class="notes">
     <div class="card"><h2>Read the defense</h2><ul>
-      <li>Make one pass and watch your defender.</li>
-      <li>He follows you everywhere: it is <b>man</b>. Call <b>5 OUT</b>.</li>
-      <li>Defenders stay in their area and hand you off: it is <b>zone</b>. Call <b>PANTHERS</b>.</li>
-      <li>Point guard makes the call, loud, with a hand signal: five fingers up for 5 OUT, a claw for PANTHERS.</li>
-    </ul></div>
-    <div class="card"><h2>Words we use</h2><ul>
-      <li><b>Top:</b> middle of the floor, above the 3-point line.</li>
-      <li><b>Wing:</b> the side, free-throw line height, outside the arc.</li>
-      <li><b>Corner:</b> where the 3-point line meets the baseline.</li>
-      <li><b>Paint:</b> the painted lane under the basket.</li>
-      <li><b>High post:</b> the free-throw line.</li>
-      <li><b>Short corner:</b> the baseline, halfway between the paint and the corner.</li>
-      <li><b>Basket cut:</b> pass, then sprint straight at the rim.</li>
-      <li><b>Trap:</b> two defenders on the ball at once.</li>
+      <li>He follows you everywhere: <b>man</b>. Call <b>5 OUT</b> (five fingers).</li>
+      <li>They stay in an area: <b>zone</b>. Call <b>PANTHERS</b> (a claw).</li>
     </ul></div>
     <div class="card"><h2>Game-day cheat sheet</h2><ul>
-      <li><b>5 OUT</b> vs man: Pass. Cut. Fill.</li>
-      <li><b>PANTHERS</b> vs zone: Swing. Flash. Attack.</li>
-      <li><b>RUN</b> after every rebound or steal: Outlet. Lanes. Layup.</li>
-      <li><b>BREAK</b> vs a press: Criss-cross. Middle. Ahead.</li>
-      <li><b>STACK</b> under our basket: Break!</li>
-      <li><b>Man D:</b> Ball! Deny! Help! Shot!</li>
+      <li><b>5 OUT</b>: Pass. Cut. Fill.</li>
+      <li><b>PANTHERS</b>: Swing. Flash. Attack.</li>
+      <li><b>RUN</b>: Outlet. Lanes. Layup.</li>
+      <li><b>BREAK</b>: Criss-cross. Middle. Ahead.</li>
+      <li><b>STACK</b>: Break!</li>
+      <li><b>Man D</b>: Ball! Deny! Help! Shot!</li>
+    </ul></div>
+    <div class="card"><h2>Words</h2><ul>
+      <li><b>Wing:</b> the side, outside the arc.</li>
+      <li><b>Corner:</b> where the 3-point line hits the baseline.</li>
+      <li><b>Paint:</b> the lane under the basket.</li>
+      <li><b>Screen:</b> stand still next to a defender so a teammate gets free.</li>
     </ul></div>
   </div>
-
-  <h3>Install plan (one practice)</h3>
-  <table><thead><tr><th style="width:90px">Time</th><th>Drill</th></tr></thead><tbody>
-    <tr><td>5 min</td><td>Walk through 5 OUT spots</td></tr>
-    <tr><td>5 min</td><td>5 OUT with no defense</td></tr>
-    <tr><td>10 min</td><td>5 OUT against live man defense</td></tr>
-    <tr><td>5 min</td><td>Walk through PANTHERS spots</td></tr>
-    <tr><td>5 min</td><td>PANTHERS with no defense</td></tr>
-    <tr><td>10 min</td><td>PANTHERS against a live 2-3 zone</td></tr>
-    <tr><td>10 min</td><td>Scrimmage: defense picks man or zone without telling. Point guard has to read it and call it.</td></tr>
-  </tbody></table>
-  <footer>Fenway JV Boys Basketball 2026-27. Add set plays once we run these under pressure.</footer>
+  <footer>Fenway JV Boys Basketball 2026-27</footer>
 </main>
 
 <script>
@@ -190,16 +173,12 @@ function genFive(){
 
 const PLAYS = [
 { id:"fiveout", name:"5 OUT", tab:"vs man, on repeat", when:"Our offense against man-to-man: the normal rotation, over and over", cues:["Pass.","Cut.","Fill."], defense:"auto", top:"OUR BASKET", loop:true,
-  notes:[["Rules",["Everyone starts outside the 3-point line.","Pass, then cut to the basket.","Covered? Fill the open spot. Everyone slides one spot.","Never stand next to a teammate.","Keep going until the defense makes a mistake. Then see 5 OUT: READS."]],
-         ["The pattern",["Pass to a wing, cut, fill the far corner.","Pass back to the top, cut, fill the near corner.","Same thing to the other side.","After 12 passes everyone is back where they started."]],
-         ["Coach says",["\"Pass and GO!\"","\"Fill the hole!\"","\"Spread out!\""]]],
+  notes:[["Your job",["Pass, then cut to the rim.", "Not open? Fill the empty spot.", "Stay spread out."]]],
   start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
   frames:genFive()},
 
 { id:"reads", name:"5 OUT: READS", tab:"if they do this", when:"Watch YOUR defender. What he does tells you what to do.", cues:["Read.","React.","Score."], defense:"auto", top:"OUR BASKET",
-  notes:[["The rule",["Watch your own defender, not the ball.","Whatever he takes away, he gives you something else.","No read? Keep running the normal 5 OUT."]],
-         ["Cheat sheet",["Jumps to the ball: cut behind him.","Just watches: cut in front, get it back.","Denies the pass: back door.","Plays off you: step out and catch.","Stays back: shoot.","Flies at you: shot fake, drive."]],
-         ["On the drive",["Help comes: pass to the man he left.","No help: finish at the rim.","Coach says: \"Read him!\""]]],
+  notes:[["Your job",["Watch YOUR defender, not the ball.", "He jumps to the ball: cut behind him.", "He blocks the pass: back door.", "He backs off: catch and shoot."]]],
   reads:[
    {q:"Read 1: 1 passes and cuts. What does X1 do?", start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
     stem:[{cap:"Read 1. 1 is about to pass to 2 and cut. Watch his defender, X1.", cue:-1},{pass:["o1","o2"], cap:"1 passes to 2.", cue:0}],
@@ -244,10 +223,7 @@ const PLAYS = [
   ]},
 
 { id:"up5", name:"5 UP", tab:"corners screen up", when:"Out of 5 OUT: both corner guys screen up for the wings at the same time", cues:["5 UP!","Screen.","Cut."], defense:"auto", top:"OUR BASKET",
-  notes:[["Who does what",["1 calls \"5 UP!\" from the top.","4 and 5 (the corners) run up and screen behind the wings' defenders.","2 cuts to the rim first.","3 waits a beat and cuts to the free-throw line, so the two cutters never crash.","4 and 5 pop back out to the wings for a shot."]],
-         ["1's three looks",["2 at the rim.","3 in the middle.","A screener popping out."]],
-         ["How to set a screen",["Run to the spot, then STOP. Feet wide, arms in.","Get right next to the defender, behind him.","No moving once you are set, or it is a foul."]],
-         ["Coach says",["\"5 UP!\"","\"Wait for it!\"","\"Shoulder to shoulder!\"","\"Pop!\""]]],
+  notes:[["Your job",["4 and 5: screen together, then pop out.", "2: cut to the rim first.", "3: wait, then cut to the free-throw line.", "1: wait for it, hit the open man, stay back."]]],
   start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
   frames:[
    {cap:"5 UP. We start in our 5 OUT spots. 1 has the ball at the top and yells \"5 UP!\"", cue:0},
@@ -259,10 +235,7 @@ const PLAYS = [
   ]},
 
 { id:"d5", name:"5 D", tab:"wings screen down", when:"Out of 5 OUT: both wings screen down for the corner guys at the same time", cues:["5 D!","Screen.","Come up."], defense:"auto", top:"OUR BASKET",
-  notes:[["Who does what",["1 calls \"5 D!\" from the top.","2 and 3 (the wings) run down and screen the corner guys' defenders.","4 and 5 come up to the wings to catch and shoot.","2 and 3 turn and seal their men for an inside pass.","Nothing open? 2 and 3 go to the corners and we are back in 5 OUT."]],
-         ["1's looks",["The open wing (4 or 5) for the shot.","A screener sealing inside if they switch."]],
-         ["How to use a screen",["Wait for it. Do not leave early.","Go shoulder to shoulder with the screener.","Hands ready, catch with two feet down."]],
-         ["Coach says",["\"5 D!\"","\"Wait for it!\"","\"Come up!\"","\"Seal!\""]]],
+  notes:[["Your job",["2 and 3: screen down, then seal.", "4 and 5: wait, then come up and shoot.", "1: hit the open wing."]]],
   start:{o1:T,o2:RW,o3:LW,o4:RC,o5:LC}, ball:"o1",
   frames:[
    {cap:"5 D. We start in our 5 OUT spots. 1 has the ball at the top and yells \"5 D!\"", cue:0},
@@ -274,9 +247,7 @@ const PLAYS = [
   ]},
 
 { id:"panthers", name:"PANTHERS", tab:"vs 2-3 zone", when:"Our offense against a zone", cues:["Swing.","Flash.","Attack."], defense:"keys", top:"OUR BASKET",
-  notes:[["Spots",["1: top, splits the two front defenders.","2 and 3: wings, ready to shoot.","4: free-throw line. Put a smart passer here, not just the tallest kid.","5: baseline, always behind the defense."]],
-         ["4's four choices",["Shoot if nobody steps up.","Drive if the lane opens.","Drop it to 5 behind the defense.","Kick it to the open wing."]],
-         ["Coach says",["\"Find the gap!\"","\"Ball inside!\"","\"Face up, 4!\""]]],
+  notes:[["Your job",["Stand in the gaps, not in front of a defender.", "4: catch at the free-throw line and face the rim.", "5: stay behind the defense."]]],
   start:{o1:[250,292],o2:[72,195],o3:[428,195],o4:[292,205],o5:[335,62]}, ball:"o1", dstart:Z0,
   frames:[
    {cap:"1-3-1. One at the top, two wings, 4 at the free-throw line, 5 on the baseline. Everyone stands in a gap between two defenders, never right in front of one.", cue:-1},
@@ -288,9 +259,7 @@ const PLAYS = [
   ]},
 
 { id:"kick", name:"PANTHERS: KICK", tab:"they collapse", when:"Zone squeezes 4: find the open wing", cues:["Swing.","Flash.","Attack."], defense:"keys", top:"OUR BASKET",
-  notes:[["Read",["Three defenders turn to look at 4.","Nobody is near the far wing.","4 kicks it before the zone recovers."]],
-         ["Wings",["Stay wide, behind the 3-point line.","Hands up, ready to shoot on the catch.","Missed? 5 and 4 crash the boards."]],
-         ["Coach says",["\"Hands ready!\"","\"Skip it!\"","\"Crash!\""]]],
+  notes:[["Your job",["Wings: stay wide, hands ready.", "4: zone squeezes you? Kick it out.", "Miss? 4 and 5 crash."]]],
   start:{o1:[250,292],o2:[72,195],o3:[428,195],o4:[292,205],o5:[335,62]}, ball:"o1", dstart:Z0,
   frames:[
    {cap:"Same start: 1-3-1 against the 2-3 zone.", cue:-1},
@@ -302,9 +271,7 @@ const PLAYS = [
   ]},
 
 { id:"swing", name:"PANTHERS: SWING", tab:"nothing open", when:"Zone took away the middle: go to the other side", cues:["Swing.","Flash.","Attack."], defense:"keys", top:"OUR BASKET",
-  notes:[["Rules",["Never force it into the middle.","Two quick passes move the zone faster than it can slide.","5 runs the baseline every time the ball swings."]],
-         ["High-low",["5 catches on the baseline.","His defender steps out.","4 dives from the free-throw line into the space behind."]],
-         ["Coach says",["\"Swing it!\"","\"5, run the line!\"","\"4, dive!\""]]],
+  notes:[["Your job",["Middle closed? Swing it to the other side.", "5: run the baseline with the ball.", "4: dive when 5's man steps out."]]],
   start:{o1:[250,292],o2:[72,195],o3:[428,195],o4:[292,205],o5:[335,62]}, ball:"o1", dstart:Z0,
   frames:[
    {cap:"Same start: 1-3-1 against the 2-3 zone.", cue:-1},
@@ -317,9 +284,7 @@ const PLAYS = [
   ]},
 
 { id:"run", name:"RUN", tab:"fast break", when:"Every rebound or steal: score before they set up", cues:["Outlet.","Lanes.","Layup."], defense:"keys", top:"OUR BASKET",
-  notes:[["Lanes",["1 takes the ball up the middle.","2 and 3 sprint wide, right on the sideline.","4 and 5 trail: first trailer to the block, second to the top."]],
-         ["1's read",["Dribble to the free-throw line, then stop.","Defender comes to you: pass to the open wing.","Nobody comes: keep going and lay it in."]],
-         ["Coach says",["\"Outlet!\"","\"Wide, wide!\"","\"Make him commit!\""]]],
+  notes:[["Your job",["1: ball up the middle.", "2 and 3: sprint wide.", "4 and 5: run behind."]]],
   start:{o1:[250,455],o2:[40,440],o3:[460,440],o4:[300,470]}, ball:"o1",
   dstart:{d1:[250,230],d2:[250,110]},
   frames:[
@@ -330,9 +295,7 @@ const PLAYS = [
   ]},
 
 { id:"break", name:"BREAK", tab:"press break", when:"They press after we score: get it past half court", cues:["Criss-cross.","Middle.","Ahead."], defense:"keys", top:"THEIR BASKET: WE INBOUND HERE", bottom:"HALF COURT",
-  notes:[["Setup",["4 inbounds. Count the 5 seconds in your head.","1 and 2 stand side by side on the foul line.","3 in the middle at half court.","5 out wide near half court, ready to run deep."]],
-         ["Rules",["On the slap, 1 and 2 criss-cross. Whoever comes open gets it.","5 sprints deep every time. If his man does not go with him, throw it long.","Never dribble into a corner: that is where traps live.","The middle beats the press.","Inbounder steps in behind as the safety."]],
-         ["Coach says",["\"Cross!\"","\"5, go deep!\"","\"Middle!\"","\"Look ahead!\""]]],
+  notes:[["Your job",["1 and 2: criss-cross on the slap.", "5: sprint deep every time.", "Never dribble into a corner."]]],
   start:{o4:[310,-22],o1:[218,190],o2:[282,190],o3:[250,330],o5:[400,300]}, ball:"o4",
   dstart:{d4:[300,12],d1:[222,160],d2:[278,160],d3:[250,298],d5:[395,272]},
   frames:[
@@ -345,9 +308,7 @@ const PLAYS = [
   ]},
 
 { id:"stack", name:"STACK", tab:"baseline inbound", when:"Ball out of bounds under our basket", cues:["Stack.","Break!","Score."], defense:"keys", top:"OUR BASKET",
-  notes:[["Setup",["Four in a line in the middle of the lane.","5 is closest to the basket, 2 is at the top.","Inbounder slaps the ball and yells \"Break!\""]],
-         ["Order of looks",["5 at the rim for the layup.","4 in the ball-side corner.","3 in the far corner.","2 at the top is the safety. Never force it."]],
-         ["Coach says",["\"Slap it!\"","\"Seal your man, 5!\"","\"Safety!\""]]],
+  notes:[["Your job",["Go on the slap.", "5: seal your man and go to the rim.", "2: you are the safety."]]],
   start:{o1:[322,-22],o5:[250,100],o4:[250,138],o3:[250,176],o2:[250,214]}, ball:"o1",
   dstart:{d5:[232,92],d4:[228,134],d3:[228,172],d2:[228,210],d1:[300,10]},
   frames:[
@@ -358,9 +319,7 @@ const PLAYS = [
   ]},
 
 { id:"mand", side:"defense", looks:[["stance_ball","On the ball","Low, wide feet, one hand on the ball side, one up."],["stance_deny","Deny","Arm in the lane, chest to your man, see the ball."],["stance_help","Help","In the paint, point at the ball and your man."],["stance_box","Box out","Back into him, butt down, arms wide."]], name:"MAN D", tab:"where to stand", when:"Our defense: everyone moves every time the ball moves", cues:["Ball!","Deny!","Help!"], defense:"keys", top:"THEIR BASKET · WE ARE THE X's",
-  notes:[["Where you stand",["On the ball: arm's length, between your man and the basket. Yell \"Ball!\"","One pass away: hand and foot in the passing lane. Deny.","Two passes away: feet in the paint. Yell \"Help!\""]],
-         ["Read the lines",["Red line: that pass is blocked. A hand is in the lane.","Gray dashed line: that pass is open. Somebody fix it.","Thin black lines: what a defender watches. See your man AND the ball, point at both."]],
-         ["Shell drill",["4 on 4, two waiting.","Passing only, then add drives, then live.","Freeze on the whistle: is every X in the right spot?"]]],
+  notes:[["Your job",["On the ball: yell \"Ball!\"", "One pass away: deny.", "Two passes away: in the paint, yell \"Help!\"", "Red line = pass blocked. Gray dashed = pass open."]]],
   start:{o1:[170,285],o2:[330,285],o3:[62,180],o4:[438,180]}, ball:"o4",
   dstart:{d4:[400,150],d2:[358,245],d1:[235,175],d3:[180,120]},
   frames:[
@@ -372,9 +331,7 @@ const PLAYS = [
   ]},
 
 { id:"deny", side:"defense", looks:[["stance_deny","Deny","Arm in the lane, chest to your man, see the ball."],["stance_ball","On the ball","Low, wide feet, one hand on the ball side, one up."]], name:"MAN D: DENY", tab:"one pass away", when:"Our defense: take away the easy pass", cues:["Deny!","See both!","Deflect!"], defense:"keys", top:"THEIR BASKET · WE ARE THE X's",
-  notes:[["Deny stance",["One foot and one hand in the passing lane.","Chest to your man, head turned to see the ball.","Thumb down, palm out, ready to tip it."]],
-         ["He goes backdoor",["Snap your head and turn with him.","Stay on the inside line, between ball and man.","Help is behind you, so stay with him."]],
-         ["Coach says",["\"Deny!\"","\"See both!\"","\"Get a hand in it!\""]]],
+  notes:[["Your job",["Hand and foot in the passing lane.", "See your man and the ball.", "He goes back door: turn and stay with him."]]],
   start:{o1:[170,285],o2:[330,285],o3:[62,180],o4:[438,180]}, ball:"o2",
   dstart:{d2:[314,242],d4:[400,205],d1:[210,270],d3:[195,165]},
   frames:[
@@ -385,9 +342,7 @@ const PLAYS = [
   ]},
 
 { id:"help", side:"defense", looks:[["stance_help","Help","In the paint, point at the ball and your man."],["stance_ball","On the ball","Low, wide feet, one hand on the ball side, one up."]], name:"MAN D: HELP", tab:"help and recover", when:"Our defense: stop the drive, then get back to your man", cues:["Help!","Recover!","Close out!"], defense:"keys", top:"THEIR BASKET · WE ARE THE X's",
-  notes:[["Help",["Stop the ball before the rim.","Feet set? Take the charge.","Yell \"Help!\" so your teammate knows."]],
-         ["Recover and close out",["Sprint the first two thirds.","Short choppy steps at the end, one hand high.","Do not fly by. Make him dribble."]],
-         ["Coach says",["\"Help!\"","\"Rotate!\"","\"Close out, short steps!\""]]],
+  notes:[["Your job",["Stop the ball before the rim.", "Yell \"Help!\"", "Close out with short steps, hand high."]]],
   start:{o1:[170,285],o2:[330,285],o3:[62,180],o4:[438,180]}, ball:"o3",
   dstart:{d3:[100,150],d1:[142,245],d2:[265,175],d4:[320,120]},
   frames:[
@@ -398,9 +353,7 @@ const PLAYS = [
   ]},
 
 { id:"box", side:"defense", looks:[["stance_box","Box out","Back into him, butt down, arms wide."]], name:"MAN D: BOX OUT", tab:"finish with the ball", when:"Our defense: a stop only counts if we get the rebound", cues:["Shot!","Hit!","Get it!"], defense:"keys", top:"THEIR BASKET · WE ARE THE X's",
-  notes:[["Box out",["Yell \"Shot!\" the second it goes up.","Find your man and make contact first.","Turn, put your back into him, butt down, arms wide."]],
-         ["Then",["Hold him for a count of one.","Go get the ball with two hands.","Outlet to the guard and RUN."]],
-         ["Coach says",["\"Shot!\"","\"Find a body!\"","\"Go get it!\""]]],
+  notes:[["Your job",["Yell \"Shot!\"", "Find your man, back into him.", "Get the ball, outlet, RUN."]]],
   start:{o1:[170,285],o2:[330,285],o3:[62,180],o4:[438,180]}, ball:"o2",
   dstart:{d2:[314,242],d4:[400,205],d1:[210,270],d3:[195,165]},
   frames:[
